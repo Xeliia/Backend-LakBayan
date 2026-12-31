@@ -22,16 +22,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
-          python-version: '3.11'
-      
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install
+
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install requests supabase
-      
+        run: uv sync --locked --only-group backup
+
       - name: Run backup script
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -39,7 +40,7 @@ jobs:
           SUPABASE_BUCKET_NAME: ${{ secrets.SUPABASE_BUCKET_NAME }}
           API_ENDPOINT: 'https://api-lakbayan.onrender.com/api/complete/'
         run: |
-          python scripts/backup_data.py
+          uv run --no-sync python scripts/backup_data.py
       
       - name: Notify on failure
         if: failure()

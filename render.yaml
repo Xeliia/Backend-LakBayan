@@ -4,11 +4,10 @@ services:
     runtime: python
     plan: free
     buildCommand: |
-      pip install --upgrade pip
-      pip install -r requirements.txt
-      python manage.py collectstatic --noinput
-      python manage.py migrate --noinput
-    startCommand: gunicorn lakbayan.wsgi:application --bind 0.0.0.0:$PORT
+      uv sync --frozen --no-dev
+      uv run --no-sync python manage.py collectstatic --noinput
+      uv run --no-sync python manage.py migrate --noinput
+    startCommand: uv run --no-sync gunicorn lakbayan.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: DATABASE_URL
         sync: false   # set manually in Render dashboard with Neon URL
